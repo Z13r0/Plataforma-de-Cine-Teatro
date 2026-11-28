@@ -536,3 +536,45 @@ hr.border-custom {
   background-color: var(--accent);
   color: #ffffff;
 }
+
+/* -----------------------------------------------------
+   CARRUSEL — el caption siempre va sobre fondo oscuro
+   ----------------------------------------------------- */
+/* Bootstrap lo pinta con --bs-carousel-caption-color (#000 en tema claro),
+   por eso se fija el blanco: el fondo del caption es bg-dark en ambos temas. */
+.carousel-caption {
+  color: #fff;
+}
+
+/* Título y sinopsis siempre blancos: en tema claro las reglas globales de
+   encabezados (h3 con !important) los pintarían con --text-primary (oscuro). */
+.carousel-caption h3,
+.carousel-caption p,
+[data-theme="light"] .carousel-caption,
+[data-theme="light"] .carousel-caption h3,
+[data-theme="light"] .carousel-caption p {
+  color: #ffffff !important;
+}
+
+/* -----------------------------------------------------
+   MODAL (react-bootstrap) — coherente con el tema claro/oscuro
+   ----------------------------------------------------- */
+.modal-content {
+  background-color: var(--bg-card) !important;
+  color: var(--text-primary);
+  border-color: var(--border) !important;
+  border-radius: var(--radius);
+}
+
+.modal-header,
+.modal-footer {
+  border-color: var(--border) !important;
+}
+
+.modal-header .btn-close {
+  filter: invert(1) grayscale(100%);
+}
+
+[data-theme="light"] .modal-header .btn-close {
+  filter: none;
+}
