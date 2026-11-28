@@ -20,7 +20,7 @@ export default function Registro() {
 
   // Esta función se ejecuta al enviar el formulario. Valida los campos y llama a register del AuthContext.
 
-  const onSubmit = (e) => {
+  const onSubmit = async (e) => {
     e.preventDefault();
     setError("");
     if (!nombreValido(nombre)) return setError("Nombre mínimo 2 caracteres.");
@@ -30,7 +30,7 @@ export default function Registro() {
 
     // Llama a la función register del AuthContext con los datos del formulario.
 
-    const res = register({ nombre, email, password });
+    const res = await register({ nombre, email, password });
     // Si tu AuthContext usa register(nombre, email, password), ajústalo.
     if (!res.ok) return setError(res.error);
     navigate("/");

@@ -36,7 +36,7 @@ export default function Login() {
       4) Intenta iniciar sesión con auth.login.
       5) Si falla, muestra el error; si ok, redirige según el rol.
   */
-  const onSubmit = (e) => {
+  const onSubmit = async (e) => {
     e.preventDefault();
     setError("");
 
@@ -50,7 +50,7 @@ export default function Login() {
       return;
     }
 
-    const res = login(email, password);
+    const res = await login(email, password);
 
     if (!res.ok) {
       setError(res.error);
