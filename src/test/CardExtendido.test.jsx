@@ -6,13 +6,13 @@ import CardExtendido from "../components/CardExtendido";
 const PELICULA = {
     id: 777,
     tipo: "cine",
-    titulo: "Inception Matrix",
+    titulo: "titulo test",
     genero: ["Acción", "Ciencia Ficción"],
     duracion: "2h 28m",
     clasificacion: "TE+7",
     formatos: ["2D", "IMAX"],
-    director: "Christopher Nolan",
-    reparto: "Leonardo DiCaprio, Joseph Gordon-Levitt",
+    director: "director test",
+    reparto: "actor test",
     valoracion: 4.8,
     imagen: "https://example.com/poster.jpg",
     sinopsis: "Un ladrón que roba secretos corporativos a través del uso de la tecnología de intercambio de sueños recibe la tarea inversa de plantar una idea.",
@@ -23,13 +23,13 @@ const PELICULA = {
 const OBRA = {
     id: 888,
     tipo: "teatro",
-    titulo: "Hamlet Clásico",
+    titulo: "titulo test",
     genero: ["Drama"],
     duracion: "2h",
     clasificacion: "TE+7",
     formatos: ["Sala Principal"],
-    director: "Laurence Olivier",
-    reparto: "Elenco Nacional de Teatro",
+    director: "director test",
+    reparto: "actor test",
     valoracion: 4.9,
     imagen: "https://example.com/obra.jpg",
     sinopsis: "La tragedia inmortal del príncipe de Dinamarca.",
@@ -47,7 +47,7 @@ const renderCard = (contenido) =>
 describe("CardExtendido (cine)", () => {
     it("muestra título, géneros, clasificación, duración y sinopsis", () => {
         renderCard(PELICULA);
-        expect(screen.getByText("Inception Matrix")).toBeInTheDocument();
+        expect(screen.getByText("titulo test")).toBeInTheDocument();
         expect(screen.getByText("Acción / Ciencia Ficción")).toBeInTheDocument();
         expect(screen.getByText("TE+7")).toBeInTheDocument();
         expect(screen.getByText("2h 28m")).toBeInTheDocument();
@@ -56,7 +56,7 @@ describe("CardExtendido (cine)", () => {
 
     it("muestra la imagen con el título como texto alternativo", () => {
         renderCard(PELICULA);
-        expect(screen.getByRole("img", { name: "Inception Matrix" })).toBeInTheDocument();
+        expect(screen.getByRole("img", { name: "titulo test" })).toBeInTheDocument();
     });
 
     it("el enlace 'Ver detalle' apunta a /contenido/cine/777", () => {
@@ -77,7 +77,7 @@ describe("CardExtendido sin funciones", () => {
 describe("CardExtendido (teatro)", () => {
     it("muestra la obra y el enlace con el tipo teatro", () => {
         renderCard(OBRA);
-        expect(screen.getByText("Hamlet Clásico")).toBeInTheDocument();
+        expect(screen.getByText("titulo test")).toBeInTheDocument();
         const enlace = screen.getByRole("link", { name: "Ver detalle" });
         expect(enlace).toHaveAttribute("href", "/contenido/teatro/888");
     });

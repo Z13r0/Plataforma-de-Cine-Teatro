@@ -7,7 +7,7 @@ import {
 
 const DTO = {
     idContenido: 3,
-    titulo: "Sci-Fi Odyssey 2026",
+    titulo: "titulo test",
     tipoContenido: "pelicula",
     duracionMinutos: 165,
     clasificacionEdad: 7,
@@ -17,9 +17,9 @@ const DTO = {
     destacado: true,
     valoracion: 4.6,
     generos: [{ idGenero: 1, nombre: "Aventura" }, { idGenero: 2, nombre: "Sci-Fi" }],
-    directores: [{ idDirector: 1, nombre: "Denis Villeneuve" }],
+    directores: [{ idDirector: 1, nombre: "director test" }],
     formatos: [{ idFormato: 1, tipoFormato: "IMAX" }],
-    repartos: [{ idActor: 1, nombreActor: "Timothée Chalamet" }, { idActor: 2, nombreActor: "Zendaya" }],
+    repartos: [{ idActor: 1, nombreActor: "actor test" }, { idActor: 2, nombreActor: "actor test 2" }],
 };
 
 describe("formatearDuracion", () => {
@@ -44,13 +44,13 @@ describe("mapearContenido", () => {
         expect(vista).toMatchObject({
             id: 3,
             tipo: "cine",
-            titulo: "Sci-Fi Odyssey 2026",
+            titulo: "titulo test",
             genero: ["Aventura", "Sci-Fi"],
             duracion: "2h 45m",
             clasificacion: "TE+7",
             formatos: ["IMAX"],
-            director: "Denis Villeneuve",
-            reparto: "Timothée Chalamet, Zendaya",
+            director: "director test",
+            reparto: "actor test, actor test 2",
             valoracion: 4.6,
             imagen: "https://example.com/poster.jpg",
             sinopsis: "Una aventura intergaláctica.",
@@ -111,5 +111,39 @@ describe("mapearListaContenidos", () => {
 
     it("devuelve vacío sin contenidos", () => {
         expect(mapearListaContenidos()).toEqual([]);
+    });
+});
+
+describe("campos aditivos para el admin", () => {
+    it("conserva los valores crudos de duración y clasificación", () => {
+        const vista = mapearContenido(DTO);
+
+        // El admin necesita el número crudo, no el texto formateado del cliente
+        expect(vista.duracionMinutos).toBe(165);
+        expect(vista.clasificacionEdad).toBe(7);
+    });
+
+    it("expone las relaciones como pares id y nombre", () => {
+        const vista = mapearContenido(DTO);
+
+        // Mismo formato que los catálogos: sirve para precargar el formulario de edición
+        expect(vista.relaciones).toEqual({
+            generos: [{ id: 1, nombre: "Aventura" }, { id: 2, nombre: "Sci-Fi" }],
+            directores: [{ id: 1, nombre: "director test" }],
+            formatos: [{ id: 1, nombre: "IMAX" }],
+            repartos: [{ id: 1, nombre: "actor test" }, { id: 2, nombre: "actor test 2" }],
+        });
+    });
+
+    it("las relaciones quedan vacías si el DTO no trae colecciones", () => {
+        const vista = mapearContenido({
+            ...DTO,
+            generos: null,
+            directores: null,
+            formatos: null,
+            repartos: null,
+        });
+
+        expect(vista.relaciones).toEqual({ generos: [], directores: [], formatos: [], repartos: [] });
     });
 });

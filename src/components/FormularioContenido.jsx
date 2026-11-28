@@ -73,6 +73,7 @@ function CampoDesplegable({ titulo, placeholder, opciones, seleccion, onCambiar 
       <label className="form-label">{titulo}</label>
       <select
         className="form-select"
+        aria-label={titulo}
         value=""
         onChange={agregar}
         disabled={disponibles.length === 0}
@@ -130,6 +131,7 @@ function CampoAutocompletar({ titulo, placeholder, opciones, seleccion, onCambia
       <input
         type="text"
         className="form-control"
+        aria-label={titulo}
         placeholder={placeholder}
         value={texto}
         onChange={(evento) => setTexto(evento.target.value)}
@@ -307,6 +309,7 @@ export default function FormularioContenido({ tipo, contenido = null, onGuardar,
               <input
                 type="text"
                 className="form-control"
+                aria-label="Título"
                 value={campos.titulo}
                 onChange={cambiarCampo("titulo")}
                 required
@@ -318,6 +321,7 @@ export default function FormularioContenido({ tipo, contenido = null, onGuardar,
               <input
                 type="number"
                 className="form-control"
+                aria-label="Duración"
                 placeholder="minutos..."
                 min="1"
                 value={campos.duracionMinutos}
@@ -330,6 +334,7 @@ export default function FormularioContenido({ tipo, contenido = null, onGuardar,
               <label className="form-label">Clasificación</label>
               <select
                 className="form-select"
+                aria-label="Clasificación"
                 value={campos.clasificacionEdad}
                 onChange={cambiarCampo("clasificacionEdad")}
                 required
@@ -348,6 +353,7 @@ export default function FormularioContenido({ tipo, contenido = null, onGuardar,
               <input
                 type="url"
                 className="form-control"
+                aria-label="Imagen (URL)"
                 value={campos.posterUrl}
                 onChange={cambiarCampo("posterUrl")}
                 required
@@ -360,8 +366,10 @@ export default function FormularioContenido({ tipo, contenido = null, onGuardar,
                 type="number"
                 placeholder="1.0 a 5.0"
                 className="form-control"
+                aria-label="Valoración"
                 min="1"
                 max="5"
+                step="0.1"
                 value={campos.valoracion}
                 onChange={cambiarCampo("valoracion")}
               />
@@ -371,6 +379,7 @@ export default function FormularioContenido({ tipo, contenido = null, onGuardar,
               <label className="form-label">Sinopsis</label>
               <textarea
                 className="form-control"
+                aria-label="Sinopsis"
                 rows="3"
                 value={campos.sinopsis}
                 onChange={cambiarCampo("sinopsis")}
