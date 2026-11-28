@@ -1,5 +1,4 @@
 import { Link } from "react-router-dom";
-import "./CardExtendido.css";
 
 const COLOR_CLASIFICACION = {
   TE: "bg-success",

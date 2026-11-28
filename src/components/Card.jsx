@@ -1,5 +1,4 @@
 import { Link } from "react-router-dom";
-import "./Card.css";
 import { ESTILOS_POR_TIPO } from "../data/db";
 
 /**

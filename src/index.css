@@ -195,10 +195,6 @@ a:hover {
   border-color: var(--border) !important;
 }
 
-.card-hover {
-  transition: transform var(--transition), box-shadow var(--transition);
-}
-
 .card-hover:hover {
   transform: translateY(-6px);
   box-shadow: var(--shadow-hover);
@@ -577,4 +573,51 @@ hr.border-custom {
 
 [data-theme="light"] .modal-header .btn-close {
   filter: none;
+}
+
+/* -----------------------------------------------------
+   CARDS DE CONTENIDO (Card / CardExtendido)
+   ----------------------------------------------------- */
+.card-hover {
+  transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+}
+
+.card-hover:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 10px 20px rgba(220, 53, 69, 0.25) !important;
+  border-color: #dc3545 !important;
+}
+
+/* Tono desactivado para el borrado lógico del admin */
+.card-inactiva {
+  opacity: 0.75;
+}
+
+.card-inactiva img {
+  filter: grayscale(100%);
+}
+
+/* Card extendida (listado horizontal) */
+.card .card-extendido__imagen {
+  height: 230px;
+  object-fit: cover;
+}
+
+.card-extendido__sinopsis {
+  max-width: 520px;
+}
+
+/* -----------------------------------------------------
+   FICHA DE CONTENIDO (Contenido)
+   ----------------------------------------------------- */
+.contenido__portada {
+  display: block;
+  width: 320px;
+  height: 480px;
+  object-fit: cover;
+  border-radius: 0.375rem;
+}
+
+.datos {
+  width: 320px;
 }
