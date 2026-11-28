@@ -36,7 +36,7 @@ function ChipsSeleccion({ titulo, opciones, seleccion, onAlternar }) {
             <button
               key={opcion.id}
               type="button"
-              className={`btn btn-sm ${activo ? "btn-warning" : "btn-outline-secondary text-light"}`}
+              className={`btn btn-sm ${activo ? "btn-secondary" : "btn-outline-secondary"}`}
               onClick={() => onAlternar(opcion)}
             >
               {opcion.nombre}
@@ -46,6 +46,56 @@ function ChipsSeleccion({ titulo, opciones, seleccion, onAlternar }) {
         {opciones.length === 0 && (
           <span className="text-secondary small">Sin opciones disponibles</span>
         )}
+      </div>
+    </div>
+  );
+}
+
+// Desplegable que agrega elementos como chips (géneros): al elegir uno se agrega
+// a la selección y el desplegable vuelve a su estado inicial. Los chips se quitan con ✕.
+function CampoDesplegable({ titulo, placeholder, opciones, seleccion, onCambiar }) {
+  const disponibles = opciones.filter(
+    (opcion) => !seleccion.some((item) => item.id === opcion.id)
+  );
+
+  const agregar = (evento) => {
+    const id = Number(evento.target.value);
+    const opcion = opciones.find((item) => item.id === id);
+    if (opcion) {
+      onCambiar([...seleccion, opcion]);
+    }
+  };
+
+  const quitar = (item) => onCambiar(seleccion.filter((otro) => otro.id !== item.id));
+
+  return (
+    <div className="mb-3">
+      <label className="form-label">{titulo}</label>
+      <select
+        className="form-select"
+        value=""
+        onChange={agregar}
+        disabled={disponibles.length === 0}
+      >
+        <option value="">{placeholder}</option>
+        {disponibles.map((opcion) => (
+          <option key={opcion.id} value={opcion.id}>
+            {opcion.nombre}
+          </option>
+        ))}
+      </select>
+      <div className="d-flex flex-wrap gap-2 mt-2">
+        {seleccion.map((item) => (
+          <button
+            key={item.id}
+            type="button"
+            className="btn btn-sm btn-secondary"
+            title="Quitar"
+            onClick={() => quitar(item)}
+          >
+            {item.nombre} ✕
+          </button>
+        ))}
       </div>
     </div>
   );
@@ -77,19 +127,6 @@ function CampoAutocompletar({ titulo, placeholder, opciones, seleccion, onCambia
   return (
     <div className="mb-3">
       <label className="form-label">{titulo}</label>
-      <div className="d-flex flex-wrap gap-2 mb-2">
-        {seleccion.map((item) => (
-          <button
-            key={item.id ?? `nuevo-${item.nombre}`}
-            type="button"
-            className={`btn btn-sm ${item.id ? "btn-secondary" : "btn-info text-dark"}`}
-            title={item.id ? "Existente en la base de datos" : "Se creará al guardar"}
-            onClick={() => quitar(item)}
-          >
-            {item.nombre} {item.id ? "✕" : "· nuevo ✕"}
-          </button>
-        ))}
-      </div>
       <input
         type="text"
         className="form-control"
@@ -117,6 +154,19 @@ function CampoAutocompletar({ titulo, placeholder, opciones, seleccion, onCambia
           ))}
         </ul>
       )}
+      <div className="d-flex flex-wrap gap-2 mt-2">
+        {seleccion.map((item) => (
+          <button
+            key={item.id ?? `nuevo-${item.nombre}`}
+            type="button"
+            className={"btn btn-sm btn-secondary"}
+            title={item.id ? "Existente en la base de datos" : "Se creará al guardar"}
+            onClick={() => quitar(item)}
+          >
+            {item.nombre} {item.id ? "✕" : "· nuevo ✕"}
+          </button>
+        ))}
+      </div>
     </div>
   );
 }
@@ -264,10 +314,11 @@ export default function FormularioContenido({ tipo, contenido = null, onGuardar,
             </div>
 
             <div className="col-md-3">
-              <label className="form-label">Duración (minutos)</label>
+              <label className="form-label">Duración</label>
               <input
                 type="number"
                 className="form-control"
+                placeholder="minutos..."
                 min="1"
                 value={campos.duracionMinutos}
                 onChange={cambiarCampo("duracionMinutos")}
@@ -304,13 +355,13 @@ export default function FormularioContenido({ tipo, contenido = null, onGuardar,
             </div>
 
             <div className="col-md-3">
-              <label className="form-label">Valoración (0 a 5, opcional)</label>
+              <label className="form-label">Valoración</label>
               <input
                 type="number"
+                placeholder="1.0 a 5.0"
                 className="form-control"
-                min="0"
+                min="1"
                 max="5"
-                step="0.1"
                 value={campos.valoracion}
                 onChange={cambiarCampo("valoracion")}
               />
@@ -329,12 +380,6 @@ export default function FormularioContenido({ tipo, contenido = null, onGuardar,
 
             <div className="col-md-6">
               <ChipsSeleccion
-                titulo="Géneros (uno o más)"
-                opciones={catalogos.generos}
-                seleccion={generos}
-                onAlternar={alternarChip(setGeneros)}
-              />
-              <ChipsSeleccion
                 titulo="Formatos (uno o más)"
                 opciones={catalogos.formatos}
                 seleccion={formatos}
@@ -345,17 +390,27 @@ export default function FormularioContenido({ tipo, contenido = null, onGuardar,
             <div className="col-md-6">
               <CampoAutocompletar
                 titulo="Directores (uno o más)"
-                placeholder="Escribe un nombre y presiona Enter…"
+                placeholder="Enter para agregar..."
                 opciones={catalogos.directores}
                 seleccion={directores}
                 onCambiar={setDirectores}
               />
               <CampoAutocompletar
                 titulo="Reparto (uno o más)"
-                placeholder="Escribe un nombre y presiona Enter…"
+                placeholder="Enter para agregar..."
                 opciones={catalogos.repartos}
                 seleccion={repartos}
                 onCambiar={setRepartos}
+              />
+            </div>
+
+            <div className="col-md-6">
+              <CampoDesplegable
+                titulo="Géneros (uno o más)"
+                placeholder="Selecciona un género…"
+                opciones={catalogos.generos}
+                seleccion={generos}
+                onCambiar={setGeneros}
               />
             </div>
 

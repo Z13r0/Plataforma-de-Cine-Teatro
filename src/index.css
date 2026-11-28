@@ -576,6 +576,20 @@ hr.border-custom {
 }
 
 /* -----------------------------------------------------
+   FORMULARIOS — inputs numéricos sin botones ▲▼
+   ----------------------------------------------------- */
+input[type="number"]::-webkit-outer-spin-button,
+input[type="number"]::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+input[type="number"] {
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
+/* -----------------------------------------------------
    CARDS DE CONTENIDO (Card / CardExtendido)
    ----------------------------------------------------- */
 .card-hover {
