@@ -9,6 +9,7 @@ import { Link } from "react-router-dom";
 import Buscador from "./Buscador";
 import Card from "./Card";
 import FormularioContenido from "./FormularioContenido";
+import ModalAvisos from "./ModalAvisos";
 import {
   actualizarContenido,
   cambiarActivo,
@@ -239,7 +240,7 @@ export default function AdminContenido({ tipo }) {
 
   return (
     <main className="container py-4">
-      <div className="d-flex justify-content-between align-items-center mb-3">
+      <div className="d-flex justify-content-between align-items-center mb-4">
         <h2 className="h3 fw-bold">{textos.titulo}</h2>
         <div className="d-flex gap-2">
           <Link to="/admin" className="btn btn-outline-light">
@@ -276,10 +277,7 @@ export default function AdminContenido({ tipo }) {
       <Buscador filtros={filtros} onCambiar={setFiltros} generos={generos} />
 
       {mensaje && (
-        <div className={`alert alert-${mensaje.tipo} py-2 d-flex justify-content-between align-items-center`}>
-          <span>{mensaje.texto}</span>
-          <button type="button" className="btn-close" onClick={() => setMensaje(null)} />
-        </div>
+        <ModalAvisos mensaje={mensaje} onCerrar={() => setMensaje(null)} />
       )}
 
       {cargando && (
