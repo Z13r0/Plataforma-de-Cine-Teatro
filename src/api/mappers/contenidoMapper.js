@@ -8,7 +8,9 @@
  *          valoracion (decimal 0-5), generos[{nombre}], directores[{nombre}],
  *          formatos[{tipoFormato}], repartos[{nombreActor}]
  * Vista:   id, tipo ("cine" | "teatro"), duracion ("2h 28m"), clasificacion ("TE+7"),
- *          imagen, genero[], director, reparto, valoracion, sinopsis, activo, destacado
+ *          imagen, genero[], director, reparto, valoracion, sinopsis, activo, destacado.
+ *          Para el formulario del admin conserva además duracionMinutos, clasificacionEdad
+ *          y relaciones con pares { id, nombre }.
  */
 
 /** Tipo de contenido del backend → tipo de vista usado en rutas y estilos. */
@@ -60,6 +62,16 @@ export function mapearContenido(dto) {
     sinopsis: dto.sinopsis,
     activo: Boolean(dto.activo),
     destacado: Boolean(dto.destacado),
+
+    // Campos crudos para el formulario del admin (las vistas públicas no los usan)
+    duracionMinutos: dto.duracionMinutos ?? null,
+    clasificacionEdad: dto.clasificacionEdad ?? null,
+    relaciones: {
+      generos: (dto.generos || []).map((genero) => ({ id: genero.idGenero, nombre: genero.nombre })),
+      directores: (dto.directores || []).map((director) => ({ id: director.idDirector, nombre: director.nombre })),
+      formatos: (dto.formatos || []).map((formato) => ({ id: formato.idFormato, nombre: formato.tipoFormato })),
+      repartos: (dto.repartos || []).map((actor) => ({ id: actor.idActor, nombre: actor.nombreActor })),
+    },
   };
 }
 

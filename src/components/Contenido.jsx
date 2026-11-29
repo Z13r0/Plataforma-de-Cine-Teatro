@@ -1,5 +1,3 @@
-import "./Contenido.css";
-
 /**
  * Contenido.jsx — Ficha descriptiva de una película u obra.
  * Recibe el contenido ya resuelto (modelo de vista) mediante props.

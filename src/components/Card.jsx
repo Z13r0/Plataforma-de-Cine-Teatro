@@ -1,12 +1,14 @@
 import { Link } from "react-router-dom";
-import "./Card.css";
 import { ESTILOS_POR_TIPO } from "../data/db";
 
 /**
  * Card.jsx — Tarjeta de película u obra.
  * Recibe el contenido ya resuelto (modelo de vista) mediante props.
+ * acciones: slot opcional de botones que reemplaza al enlace "Ver Detalle" (lo usa el admin).
+ * inactiva: tono desactivado para el borrado lógico del admin.
+ * destacado: badge de contenido destacado en el carrusel (lo usa el admin).
  */
-export default function Card({ contenido }) {
+export default function Card({ contenido, acciones = null, inactiva = false, destacado = false }) {
   if (!contenido) {
     return null;
   }
@@ -16,10 +18,20 @@ export default function Card({ contenido }) {
   const estilo = ESTILOS_POR_TIPO[tipo] || ESTILOS_POR_TIPO.cine;
 
   return (
-    <div className="card h-100 bg-secondary bg-opacity-10 border-secondary text-light card-hover shadow-sm">
+    <div className={`card h-100 bg-secondary bg-opacity-10 border-secondary text-light card-hover shadow-sm${inactiva ? " card-inactiva" : ""}`}>
       <span className={`position-absolute top-0 start-0 m-2 badge ${estilo.insignia}`}>
         {estilo.etiqueta}
       </span>
+      {(destacado || inactiva) && (
+        <div className="position-absolute top-0 end-0 m-2 d-flex flex-column gap-1 align-items-end">
+          {destacado && (
+            <span className="badge bg-warning text-dark">Destacado</span>
+          )}
+          {inactiva && (
+            <span className="badge bg-secondary">Inactivo</span>
+          )}
+        </div>
+      )}
       {imagen ? (
         <img
           src={imagen}
@@ -47,11 +59,15 @@ export default function Card({ contenido }) {
             ⭐ {valoracion ?? "—"}
           </span>
         </div>
-        <Link
-          to={`/contenido/${tipo}/${id}`}
-          className={`btn ${estilo.boton} w-100 mt-auto`}>
-          Ver Detalle
-        </Link>
+        {acciones ? (
+          <div className="d-flex gap-2 mt-auto">{acciones}</div>
+        ) : (
+          <Link
+            to={`/contenido/${tipo}/${id}`}
+            className={`btn ${estilo.boton} w-100 mt-auto`}>
+            Ver Detalle
+          </Link>
+        )}
       </div>
     </div>
   );

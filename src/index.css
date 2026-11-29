@@ -195,10 +195,6 @@ a:hover {
   border-color: var(--border) !important;
 }
 
-.card-hover {
-  transition: transform var(--transition), box-shadow var(--transition);
-}
-
 .card-hover:hover {
   transform: translateY(-6px);
   box-shadow: var(--shadow-hover);
@@ -535,4 +531,107 @@ hr.border-custom {
 [data-theme="light"] .nav-pills .nav-link.active {
   background-color: var(--accent);
   color: #ffffff;
+}
+
+/* -----------------------------------------------------
+   CARRUSEL — el caption siempre va sobre fondo oscuro
+   ----------------------------------------------------- */
+/* Bootstrap lo pinta con --bs-carousel-caption-color (#000 en tema claro),
+   por eso se fija el blanco: el fondo del caption es bg-dark en ambos temas. */
+.carousel-caption {
+  color: #fff;
+}
+
+/* Título y sinopsis siempre blancos: en tema claro las reglas globales de
+   encabezados (h3 con !important) los pintarían con --text-primary (oscuro). */
+.carousel-caption h3,
+.carousel-caption p,
+[data-theme="light"] .carousel-caption,
+[data-theme="light"] .carousel-caption h3,
+[data-theme="light"] .carousel-caption p {
+  color: #ffffff !important;
+}
+
+/* -----------------------------------------------------
+   MODAL (react-bootstrap) — coherente con el tema claro/oscuro
+   ----------------------------------------------------- */
+.modal-content {
+  background-color: var(--bg-card) !important;
+  color: var(--text-primary);
+  border-color: var(--border) !important;
+  border-radius: var(--radius);
+}
+
+.modal-header,
+.modal-footer {
+  border-color: var(--border) !important;
+}
+
+.modal-header .btn-close {
+  filter: invert(1) grayscale(100%);
+}
+
+[data-theme="light"] .modal-header .btn-close {
+  filter: none;
+}
+
+/* -----------------------------------------------------
+   FORMULARIOS — inputs numéricos sin botones ▲▼
+   ----------------------------------------------------- */
+input[type="number"]::-webkit-outer-spin-button,
+input[type="number"]::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+input[type="number"] {
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
+/* -----------------------------------------------------
+   CARDS DE CONTENIDO (Card / CardExtendido)
+   ----------------------------------------------------- */
+.card-hover {
+  transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+}
+
+.card-hover:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 10px 20px rgba(220, 53, 69, 0.25) !important;
+  border-color: #dc3545 !important;
+}
+
+/* Tono desactivado para el borrado lógico del admin */
+.card-inactiva {
+  opacity: 0.75;
+}
+
+.card-inactiva img {
+  filter: grayscale(100%);
+}
+
+/* Card extendida (listado horizontal) */
+.card .card-extendido__imagen {
+  height: 230px;
+  object-fit: cover;
+}
+
+.card-extendido__sinopsis {
+  max-width: 520px;
+}
+
+/* -----------------------------------------------------
+   FICHA DE CONTENIDO (Contenido)
+   ----------------------------------------------------- */
+.contenido__portada {
+  display: block;
+  width: 320px;
+  height: 480px;
+  object-fit: cover;
+  border-radius: 0.375rem;
+}
+
+.datos {
+  width: 320px;
 }

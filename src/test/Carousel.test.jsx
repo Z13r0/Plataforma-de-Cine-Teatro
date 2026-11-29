@@ -51,7 +51,7 @@ describe("Carousel", () => {
             {
                 id: 3,
                 tipo: "cine",
-                titulo: "Sci-Fi Odyssey 2026",
+                titulo: "titulo test 1",
                 imagen: "https://example.com/cine.jpg",
                 descripcion: "Una aventura intergaláctica sin precedentes en formato IMAX.",
                 enlace: "/contenido/cine/3",
@@ -63,7 +63,7 @@ describe("Carousel", () => {
             {
                 id: 103,
                 tipo: "teatro",
-                titulo: "El Fantasma de la Ópera",
+                titulo: "titulo test 3",
                 imagen: "https://example.com/teatro.jpg",
                 descripcion: "La obra clásica vuelve al escenario principal en vivo.",
                 enlace: "/contenido/teatro/103",
@@ -75,8 +75,8 @@ describe("Carousel", () => {
         ]);
         renderCarousel();
 
-        expect(await screen.findByText("Sci-Fi Odyssey 2026")).toBeTruthy();
-        expect(screen.getByText("El Fantasma de la Ópera")).toBeTruthy();
+        expect(await screen.findByText("titulo test 1")).toBeTruthy();
+        expect(screen.getByText("titulo test 3")).toBeTruthy();
 
         const enlaceCine = screen.getByRole("link", { name: /ver funciones/i });
         expect(enlaceCine.getAttribute("href")).toBe("/contenido/cine/3");
@@ -87,13 +87,13 @@ describe("Carousel", () => {
 
     it("Genera un indicador por cada destacado (N dinámico)", async () => {
         obtenerDestacados.mockResolvedValue([
-            { id: 1, tipo: "cine", titulo: "Inception Matrix", imagen: "img1", descripcion: "Uno", enlace: "/contenido/cine/1", etiqueta: "Estreno de Cine", insignia: "bg-warning text-dark", boton: "btn-danger", textoBoton: "Ver Funciones" },
-            { id: 2, tipo: "cine", titulo: "Misterio en la Noche", imagen: "img2", descripcion: "Dos", enlace: "/contenido/cine/2", etiqueta: "Estreno de Cine", insignia: "bg-warning text-dark", boton: "btn-danger", textoBoton: "Ver Funciones" },
-            { id: 103, tipo: "teatro", titulo: "El Fantasma de la Ópera", imagen: "img3", descripcion: "Tres", enlace: "/contenido/teatro/103", etiqueta: "Gran Obra de Teatro", insignia: "bg-primary", boton: "btn-primary", textoBoton: "Reservar Butacas" },
+            { id: 1, tipo: "cine", titulo: "titulo test 1", imagen: "img1", descripcion: "Uno", enlace: "/contenido/cine/1", etiqueta: "Estreno de Cine", insignia: "bg-warning text-dark", boton: "btn-danger", textoBoton: "Ver Funciones" },
+            { id: 2, tipo: "cine", titulo: "titulo test 2", imagen: "img2", descripcion: "Dos", enlace: "/contenido/cine/2", etiqueta: "Estreno de Cine", insignia: "bg-warning text-dark", boton: "btn-danger", textoBoton: "Ver Funciones" },
+            { id: 103, tipo: "teatro", titulo: "titulo test 3", imagen: "img3", descripcion: "Tres", enlace: "/contenido/teatro/103", etiqueta: "Gran Obra de Teatro", insignia: "bg-primary", boton: "btn-primary", textoBoton: "Reservar Butacas" },
         ]);
         const { container } = renderCarousel();
 
-        await screen.findByText("El Fantasma de la Ópera");
+        await screen.findByText("titulo test 3");
 
         const indicadores = container.querySelectorAll(".carousel-indicators button");
         const slides = container.querySelectorAll(".carousel-item");
