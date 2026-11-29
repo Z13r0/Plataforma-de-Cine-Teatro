@@ -3,6 +3,7 @@
  * Permite ver los usuarios del sistema
  */
 import { useState, useEffect } from "react";
+import EncabezadoAdmin from "../../components/EncabezadoAdmin";
 
 export default function AdminUsuarios() {
   const [usuarios, setUsuarios] = useState([]);
@@ -15,7 +16,7 @@ export default function AdminUsuarios() {
 
   return (
     <div className="container py-4">
-      <h2 className="h3 fw-bold mb-4">Gestión de Usuarios</h2>
+      <EncabezadoAdmin titulo="Gestión de Usuarios" />
 
       {usuarios.length === 0 ? (
         <div className="card bg-card p-4 text-center">

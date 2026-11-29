@@ -5,9 +5,9 @@
  * Recibe el tipo a gestionar: "pelicula" (cine) o "obra_teatro" (teatro).
  */
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
 import Buscador from "./Buscador";
 import Card from "./Card";
+import EncabezadoAdmin from "./EncabezadoAdmin";
 import FormularioContenido from "./FormularioContenido";
 import ModalAvisos from "./ModalAvisos";
 import {
@@ -105,8 +105,8 @@ export default function AdminContenido({ tipo }) {
     return () => {
       vivo = false;
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [tipo]);
+    // textos.tipoVista se usa en el filtro; al cambiar de tipo se recarga el catálogo
+  }, [tipo, textos.tipoVista]);
 
   const generos = obtenerGeneros(contenidos);
   const resultados = filtrarContenido(contenidos, filtros);
@@ -240,19 +240,11 @@ export default function AdminContenido({ tipo }) {
 
   return (
     <main className="container py-4">
-      <div className="d-flex justify-content-between align-items-center mb-4">
-        <h2 className="h3 fw-bold">{textos.titulo}</h2>
-        <div className="d-flex gap-2">
-          <Link to="/admin" className="btn btn-outline-light">
-            <i className="bi bi-arrow-left me-2" />
-            Volver al panel
-          </Link>
-          <button type="button" className="btn btn-danger" onClick={manejarAgregar} disabled={guardando}>
-            <i className="bi bi-plus-lg me-2" />
-            Agregar contenido
-          </button>
-        </div>
-      </div>
+      <EncabezadoAdmin
+        titulo={textos.titulo}
+        onAgregar={manejarAgregar}
+        guardando={guardando}
+      />
 
       {editando && (
         <FormularioContenido
