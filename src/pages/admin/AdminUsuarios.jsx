@@ -51,8 +51,9 @@ export default function AdminUsuarios() {
   };
 
   return (
-    <div className="container py-4">
+  <div className="container py-4">
     <EncabezadoAdmin titulo="Gestión de Usuarios" />
+      {error && <div className="alert alert-danger py-2">{error}</div>}
       {cargando ? (
         <p className="text-muted">Cargando…</p>
       ) : usuarios.length === 0 ? (
