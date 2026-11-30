@@ -1,24 +1,62 @@
 /**
- * AdminUsuarios - Gestión de usuarios registrados
- * Permite ver los usuarios del sistema
+ * AdminUsuarios - Gestión de usuarios registrados (conectado al microservicio de usuarios).
+ * Solo accesible para administradores: el backend exige ROLE_ADMIN en /api/usuarios.
  */
-import { useState, useEffect } from "react";
+
+import { useCallback, useEffect, useState } from "react";
+import { usuariosApi } from "../../api/usuarios.js";
+import { useAuth } from "../../contexts/AuthContext.jsx";
 import EncabezadoAdmin from "../../components/EncabezadoAdmin";
 
-export default function AdminUsuarios() {
-  const [usuarios, setUsuarios] = useState([]);
 
-  useEffect(() => {
-    // Cargar usuarios del localStorage
-    const users = JSON.parse(localStorage.getItem("usuarios") || "[]");
-    setUsuarios(users);
+export default function AdminUsuarios() {
+  const { user } = useAuth();
+  const [usuarios, setUsuarios] = useState([]);
+  const [error, setError] = useState("");
+  const [cargando, setCargando] = useState(true);
+
+  const cargar = useCallback(async () => {
+    setError("");
+    try {
+      setUsuarios(await usuariosApi.listar());
+    } catch (e) {
+      setError(e.message);
+    } finally {
+      setCargando(false);
+    }
   }, []);
 
-  return (
-    <div className="container py-4">
-      <EncabezadoAdmin titulo="Gestión de Usuarios" />
+  useEffect(() => {
+    cargar();
+  }, [cargar]);
 
-      {usuarios.length === 0 ? (
+  const cambiarRol = async (u) => {
+    const rol = u.rol === "ADMIN" ? "USER" : "ADMIN";
+    try {
+      await usuariosApi.editar(u.id, { nombre: u.nombre, email: u.email, rol });
+      cargar();
+    } catch (e) {
+      setError(e.message);
+    }
+  };
+
+  const eliminar = async (u) => {
+    if (!window.confirm(`¿Desactivar a ${u.nombre}?`)) return;
+    try {
+      await usuariosApi.eliminar(u.id);
+      cargar();
+    } catch (e) {
+      setError(e.message);
+    }
+  };
+
+  return (
+  <div className="container py-4">
+    <EncabezadoAdmin titulo="Gestión de Usuarios" />
+      {error && <div className="alert alert-danger py-2">{error}</div>}
+      {cargando ? (
+        <p className="text-muted">Cargando…</p>
+      ) : usuarios.length === 0 ? (
         <div className="card bg-card p-4 text-center">
           <p className="text-muted mb-0">No hay usuarios registrados</p>
         </div>
@@ -43,15 +81,24 @@ export default function AdminUsuarios() {
                       <td>{u.nombre}</td>
                       <td>{u.email}</td>
                       <td>
-                        <span className={`badge ${u.rol === "admin" ? "bg-danger" : "bg-primary"}`}>
-                          {u.rol || "usuario"}
+                        <span className={`badge ${u.rol === "ADMIN" ? "bg-danger" : "bg-primary"}`}>
+                          {u.rol.toLowerCase()}
                         </span>
                       </td>
                       <td>
-                        <button className="btn btn-sm btn-outline-light me-2">
-                          <i className="bi bi-pencil" />
+                        <button
+                          className="btn btn-sm btn-outline-light me-2"
+                          title="Cambiar rol"
+                          onClick={() => cambiarRol(u)}
+                        >
+                          <i className="bi bi-arrow-repeat" />
                         </button>
-                        <button className="btn btn-sm btn-outline-danger">
+                        <button
+                          className="btn btn-sm btn-outline-danger"
+                          title="Desactivar"
+                          disabled={String(u.id) === String(user?.id)}
+                          onClick={() => eliminar(u)}
+                        >
                           <i className="bi bi-trash" />
                         </button>
                       </td>

@@ -27,3 +27,8 @@ INFOTEST.md
 *.njsproj
 *.sln
 *.sw?
+
+# Backend / Docker
+.env
+target/
+data/
