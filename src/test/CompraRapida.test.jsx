@@ -17,7 +17,7 @@ vi.mock("../contexts/AuthContext.jsx", () => ({
 
 const funcionMock = {
   id: 1,
-  titulo: "Inception Matrix",
+  titulo: "titulo test",
   tipo: "Cine",
   precio: 5000,
   fecha: "18/10/2026",

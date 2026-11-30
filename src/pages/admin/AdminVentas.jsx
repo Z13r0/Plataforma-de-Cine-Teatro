@@ -3,6 +3,7 @@
  * Permite ver todas las ventas realizadas en el sistema
  */
 import { useState, useEffect } from "react";
+import EncabezadoAdmin from "../../components/EncabezadoAdmin";
 
 export default function AdminVentas() {
   const [ventas, setVentas] = useState([]);
@@ -15,7 +16,7 @@ export default function AdminVentas() {
 
   return (
     <div className="container py-4">
-      <h2 className="h3 fw-bold mb-4">Historial de Ventas</h2>
+      <EncabezadoAdmin titulo="Historial de Ventas" />
 
       {ventas.length === 0 ? (
         <div className="card bg-card p-4 text-center">

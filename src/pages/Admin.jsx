@@ -1,17 +1,56 @@
 /**
- * Admin.jsx
- * Panel de administración para gestionar contenido (películas, obras, funciones).
+ * Admin.jsx — Panel de administración para gestionar contenido, funciones, usuarios y ventas.
+ * Protegido por el guard: solo accesible para usuarios con rol admin.
  */
+import { Navigate } from "react-router-dom";
 import { useAuth } from "../contexts/AuthContext.jsx";
-import { Link } from "react-router-dom";
+import CardPanelAdmin from "../components/CardPanelAdmin.jsx";
+
+// Secciones del panel: agregar una nueva es agregar una entrada a este arreglo.
+const SECCIONES = [
+  {
+    icono: "bi-film",
+    titulo: "Películas",
+    descripcion: "Gestiona el catálogo de películas en cartelera.",
+    ruta: "/admin/peliculas",
+    accion: "Ver películas",
+  },
+  {
+    icono: "bi-masks",
+    titulo: "Obras de Teatro",
+    descripcion: "Administra las obras y funciones teatrales.",
+    ruta: "/admin/obras",
+    accion: "Ver obras",
+  },
+  {
+    icono: "bi-calendar-event",
+    titulo: "Funciones",
+    descripcion: "Configura horarios y salas para las funciones.",
+    ruta: "/admin/funciones",
+    accion: "Ver funciones",
+  },
+  {
+    icono: "bi-people",
+    titulo: "Usuarios",
+    descripcion: "Consulta los usuarios registrados en el sistema.",
+    ruta: "/admin/usuarios",
+    accion: "Ver usuarios",
+  },
+  {
+    icono: "bi-ticket-perforated",
+    titulo: "Ventas",
+    descripcion: "Revisa el historial de ventas y transacciones.",
+    ruta: "/admin/ventas",
+    accion: "Ver ventas",
+  },
+];
 
 export default function Admin() {
   const { user, isAdmin } = useAuth();
 
-  // Si no está logueado o no es admin, redirigir
+  // Guard: sin sesión o sin rol admin, redirige al login (navegación SPA, sin recargar)
   if (!user || !isAdmin) {
-    window.location.href = "/login";
-    return null;
+    return <Navigate to="/login" replace />;
   }
 
   return (
@@ -24,90 +63,9 @@ export default function Admin() {
       </div>
 
       <div className="row g-4">
-        <div className="col-md-6 col-lg-4">
-          <div className="card bg-card h-100">
-            <div className="card-body">
-              <h5 className="card-title">
-                <i className="bi bi-film me-2" />
-                Películas
-              </h5>
-              <p className="card-text text-muted-theme">
-                Gestiona el catálogo de películas en cartelera.
-              </p>
-              <Link to="/admin/peliculas" className="btn btn-outline-light w-100">
-                Ver películas
-              </Link>
-            </div>
-          </div>
-        </div>
-
-        <div className="col-md-6 col-lg-4">
-          <div className="card bg-card h-100">
-            <div className="card-body">
-              <h5 className="card-title">
-                <i className="bi bi-masks me-2" />
-                Obras de Teatro
-              </h5>
-              <p className="card-text text-muted-theme">
-                Administra las obras y funciones teatrales.
-              </p>
-              <Link to="/admin/obras" className="btn btn-outline-light w-100">
-                Ver obras
-              </Link>
-            </div>
-          </div>
-        </div>
-
-        <div className="col-md-6 col-lg-4">
-          <div className="card bg-card h-100">
-            <div className="card-body">
-              <h5 className="card-title">
-                <i className="bi bi-calendar-event me-2" />
-                Funciones
-              </h5>
-              <p className="card-text text-muted-theme">
-                Configura horarios y salas para las funciones.
-              </p>
-              <Link to="/admin/funciones" className="btn btn-outline-light w-100">
-                Ver funciones
-              </Link>
-            </div>
-          </div>
-        </div>
-
-        <div className="col-md-6 col-lg-4">
-          <div className="card bg-card h-100">
-            <div className="card-body">
-              <h5 className="card-title">
-                <i className="bi bi-people me-2" />
-                Usuarios
-              </h5>
-              <p className="card-text text-muted-theme">
-                Consulta los usuarios registrados en el sistema.
-              </p>
-              <Link to="/admin/usuarios" className="btn btn-outline-light w-100">
-                Ver usuarios
-              </Link>
-            </div>
-          </div>
-        </div>
-
-        <div className="col-md-6 col-lg-4">
-          <div className="card bg-card h-100">
-            <div className="card-body">
-              <h5 className="card-title">
-                <i className="bi bi-ticket-perforated me-2" />
-                Ventas
-              </h5>
-              <p className="card-text text-muted-theme">
-                Revisa el historial de ventas y transacciones.
-              </p>
-              <Link to="/admin/ventas" className="btn btn-outline-light w-100">
-                Ver ventas
-              </Link>
-            </div>
-          </div>
-        </div>
+        {SECCIONES.map((seccion) => (
+          <CardPanelAdmin key={seccion.ruta} {...seccion} />
+        ))}
       </div>
     </main>
   );

@@ -2,9 +2,12 @@
  * AdminUsuarios - Gestión de usuarios registrados (conectado al microservicio de usuarios).
  * Solo accesible para administradores: el backend exige ROLE_ADMIN en /api/usuarios.
  */
+
 import { useCallback, useEffect, useState } from "react";
 import { usuariosApi } from "../../api/usuarios.js";
 import { useAuth } from "../../contexts/AuthContext.jsx";
+import EncabezadoAdmin from "../../components/EncabezadoAdmin";
+
 
 export default function AdminUsuarios() {
   const { user } = useAuth();
@@ -49,9 +52,7 @@ export default function AdminUsuarios() {
 
   return (
     <div className="container py-4">
-      <h2 className="h3 fw-bold mb-4">Gestión de Usuarios</h2>
-      {error && <div className="alert alert-danger py-2">{error}</div>}
-
+    <EncabezadoAdmin titulo="Gestión de Usuarios" />
       {cargando ? (
         <p className="text-muted">Cargando…</p>
       ) : usuarios.length === 0 ? (
