@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import Publicaciones from "../components/Publicaciones";
 import BotonLike from "../components/BotonLike";
 import { useAuth } from "../contexts/AuthContext";
+import { mapearPublicacion } from "../api/mappers/comunidadMapper";
 
 import {
   obtenerPublicaciones,
@@ -9,7 +10,7 @@ import {
   obtenerContadores,
   darLike,
   quitarLike
-} from "../services/comunidadService";
+} from "../api/comunidad";
 
 
 
@@ -35,25 +36,7 @@ async function cargarPublicaciones() {
       datos.map(async (pub) => {
         const contadores = await obtenerContadores(pub.idPublicacion);
 
-        const nombre =
-          user && String(user.id) === String(pub.idUsuario)
-            ? user.nombre
-            : `Usuario ${pub.idUsuario}`;
-
-        return {
-          id: pub.idPublicacion,
-          usuario: nombre,
-          iniciales: nombre.substring(0, 2).toUpperCase(),
-          categoria:
-            pub.categoria === "CINE" ? "Cine" :
-            pub.categoria === "TEATRO" ? "Teatro" : "General",
-          fecha: new Date(pub.fechaCreacion).toLocaleString("es-CL"),
-          titulo: pub.titulo,
-          contenido: pub.contenido,
-          likes: contadores.likes,
-          republicaciones: contadores.republicaciones,
-          comentarios: []
-        };
+        return mapearPublicacion(pub, contadores, user);
       })
     );
 
