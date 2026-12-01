@@ -1,23 +1,52 @@
 import { Link } from "react-router-dom";
-import "./Card.css";
-import { ESTILOS_POR_TIPO, getContentById } from "../data/db";
 
-export default function Card({ id, tipo = "cine" }) {
-  const contenido = getContentById(id, tipo);
+// Apariencia de la card por tipo de contenido: etiqueta del badge, colores y estilo del botón.
+const ESTILOS_POR_TIPO = {
+  cine: {
+    etiqueta: "Cine",
+    insignia: "bg-danger",
+    reloj: "text-danger",
+    boton: "btn-outline-danger",
+  },
+  teatro: {
+    etiqueta: "Teatro",
+    insignia: "bg-primary",
+    reloj: "text-primary",
+    boton: "btn-outline-primary",
+  },
+};
 
+/**
+ * Card.jsx — Tarjeta de película u obra.
+ * Recibe el contenido ya resuelto (modelo de vista) mediante props.
+ * acciones: slot opcional de botones que reemplaza al enlace "Ver Detalle" (lo usa el admin).
+ * inactiva: tono desactivado para el borrado lógico del admin.
+ * destacado: badge de contenido destacado en el carrusel (lo usa el admin).
+ */
+export default function Card({ contenido, acciones = null, inactiva = false, destacado = false }) {
   if (!contenido) {
     return null;
   }
 
-  const { titulo, genero, duracion, valoracion, imagen } = contenido;
+  const { id, tipo, titulo, genero, duracion, valoracion, imagen } = contenido;
   const descripcion = Array.isArray(genero) ? genero.join(", ") : genero;
   const estilo = ESTILOS_POR_TIPO[tipo] || ESTILOS_POR_TIPO.cine;
 
   return (
-    <div className="card h-100 bg-secondary bg-opacity-10 border-secondary text-light card-hover shadow-sm">
+    <div className={`card h-100 bg-secondary bg-opacity-10 border-secondary text-light card-hover shadow-sm${inactiva ? " card-inactiva" : ""}`}>
       <span className={`position-absolute top-0 start-0 m-2 badge ${estilo.insignia}`}>
         {estilo.etiqueta}
       </span>
+      {(destacado || inactiva) && (
+        <div className="position-absolute top-0 end-0 m-2 d-flex flex-column gap-1 align-items-end">
+          {destacado && (
+            <span className="badge bg-warning text-dark">Destacado</span>
+          )}
+          {inactiva && (
+            <span className="badge bg-secondary">Inactivo</span>
+          )}
+        </div>
+      )}
       {imagen ? (
         <img
           src={imagen}
@@ -42,14 +71,18 @@ export default function Card({ id, tipo = "cine" }) {
             {duracion}
           </span>
           <span className="badge bg-dark border border-secondary text-warning">
-            ⭐ {valoracion}
+            ⭐ {valoracion ?? "—"}
           </span>
         </div>
-        <Link
-          to={`/contenido/${tipo}/${id}`}
-          className={`btn ${estilo.boton} w-100 mt-auto`}>
-          Ver Detalle
-        </Link>
+        {acciones ? (
+          <div className="d-flex gap-2 mt-auto">{acciones}</div>
+        ) : (
+          <Link
+            to={`/contenido/${tipo}/${id}`}
+            className={`btn ${estilo.boton} w-100 mt-auto`}>
+            Ver Detalle
+          </Link>
+        )}
       </div>
     </div>
   );

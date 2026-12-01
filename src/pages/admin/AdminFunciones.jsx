@@ -3,7 +3,7 @@
  * Permite ver, agregar, editar y eliminar funciones
  */
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import EncabezadoAdmin from "../../components/EncabezadoAdmin";
 
 export default function AdminFunciones() {
   const [funciones, setFunciones] = useState([]);
@@ -72,16 +72,11 @@ export default function AdminFunciones() {
 
   return (
     <div className="container py-4">
-      <div className="d-flex justify-content-between align-items-center mb-4">
-        <h2 className="h3 fw-bold">Gestión de Funciones</h2>
-        <button
-          className="btn btn-danger"
-          onClick={() => setMostrarFormulario(true)}
-        >
-          <i className="bi bi-plus-lg me-2" />
-          Agregar Función
-        </button>
-      </div>
+      <EncabezadoAdmin
+        titulo="Gestión de Funciones"
+        onAgregar={() => setMostrarFormulario(true)}
+        textoAccion="Agregar Función"
+      />
 
       {/* Formulario de agregar */}
       {mostrarFormulario && (

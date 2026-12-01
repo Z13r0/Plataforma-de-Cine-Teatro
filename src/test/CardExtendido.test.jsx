@@ -1,21 +1,53 @@
 import { render, screen } from "@testing-library/react";
-import { beforeEach, describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 import { MemoryRouter } from "react-router-dom";
 import CardExtendido from "../components/CardExtendido";
 
-const renderCard = (datos) =>
+const PELICULA = {
+    id: 777,
+    tipo: "cine",
+    titulo: "titulo test",
+    genero: ["Acción", "Ciencia Ficción"],
+    duracion: "2h 28m",
+    clasificacion: "TE+7",
+    formatos: ["2D", "IMAX"],
+    director: "director test",
+    reparto: "actor test",
+    valoracion: 4.8,
+    imagen: "https://example.com/poster.jpg",
+    sinopsis: "Un ladrón que roba secretos corporativos a través del uso de la tecnología de intercambio de sueños recibe la tarea inversa de plantar una idea.",
+    activo: true,
+    destacado: false,
+};
+
+const OBRA = {
+    id: 888,
+    tipo: "teatro",
+    titulo: "titulo test",
+    genero: ["Drama"],
+    duracion: "2h",
+    clasificacion: "TE+7",
+    formatos: ["Sala Principal"],
+    director: "director test",
+    reparto: "actor test",
+    valoracion: 4.9,
+    imagen: "https://example.com/obra.jpg",
+    sinopsis: "La tragedia inmortal del príncipe de Dinamarca.",
+    activo: true,
+    destacado: true,
+};
+
+const renderCard = (contenido) =>
     render(
         <MemoryRouter>
-            <CardExtendido {...datos} />
+            <CardExtendido contenido={contenido} />
         </MemoryRouter>
     );
 
-beforeEach(() => localStorage.clear());
-
 describe("CardExtendido (cine)", () => {
     it("muestra título, géneros, clasificación, duración y sinopsis", () => {
-        renderCard({ id: 1 });
-        expect(screen.getByText("Inception Matrix")).toBeInTheDocument();
+        renderCard(PELICULA);
+        expect(screen.getByText("titulo test")).toBeInTheDocument();
         expect(screen.getByText("Acción / Ciencia Ficción")).toBeInTheDocument();
         expect(screen.getByText("TE+7")).toBeInTheDocument();
         expect(screen.getByText("2h 28m")).toBeInTheDocument();
@@ -23,39 +55,37 @@ describe("CardExtendido (cine)", () => {
     });
 
     it("muestra la imagen con el título como texto alternativo", () => {
-        renderCard({ id: 1 });
-        expect(screen.getByRole("img", { name: "Inception Matrix" })).toBeInTheDocument();
+        renderCard(PELICULA);
+        expect(screen.getByRole("img", { name: "titulo test" })).toBeInTheDocument();
     });
 
-    it("el enlace 'Ver detalle' apunta a /contenido/cine/1", () => {
-        renderCard({ id: 1 });
+    it("el enlace 'Ver detalle' apunta a /contenido/cine/777", () => {
+        renderCard(PELICULA);
         const enlace = screen.getByRole("link", { name: "Ver detalle" });
-        expect(enlace).toHaveAttribute("href", "/contenido/cine/1");
+        expect(enlace).toHaveAttribute("href", "/contenido/cine/777");
     });
 });
 
 describe("CardExtendido sin funciones", () => {
-    it("muestra 'Sin funciones disponibles' cuando no hay horarios", () => {
-        renderCard({ id: 7 });
-        expect(screen.getByText("Velocidad Extrema")).toBeInTheDocument();
-        expect(screen.getByText("Sin funciones disponibles")).toBeInTheDocument();
+    it("muestra 'Próximamente funciones' hasta que exista el ms de funciones", () => {
+        renderCard(PELICULA);
+        expect(screen.getByText("Próximamente funciones")).toBeInTheDocument();
         expect(screen.queryAllByRole("link", { name: /^\d{2}:\d{2}$/ })).toHaveLength(0);
     });
 });
 
 describe("CardExtendido (teatro)", () => {
-    it("muestra la obra, sus 2 horarios y el enlace correcto", () => {
-        renderCard({ id: 101, tipo: "teatro" });
-        expect(screen.getByText("Hamlet Clásico")).toBeInTheDocument();
-        expect(screen.getAllByRole("link", { name: /^\d{2}:\d{2}$/ })).toHaveLength(2);
+    it("muestra la obra y el enlace con el tipo teatro", () => {
+        renderCard(OBRA);
+        expect(screen.getByText("titulo test")).toBeInTheDocument();
         const enlace = screen.getByRole("link", { name: "Ver detalle" });
-        expect(enlace).toHaveAttribute("href", "/contenido/teatro/101");
+        expect(enlace).toHaveAttribute("href", "/contenido/teatro/888");
     });
 });
 
 describe("CardExtendido (casos borde)", () => {
-    it("no renderiza nada si el id no existe", () => {
-        const { container } = renderCard({ id: 9999 });
+    it("no renderiza nada si el contenido es nulo", () => {
+        const { container } = renderCard(null);
         expect(container.firstChild).toBeNull();
     });
 });

@@ -1,97 +1,24 @@
+import { useState, useEffect } from "react";
+import Publicaciones from "../components/Publicaciones";
+import BotonLike from "../components/BotonLike";
+import { useAuth } from "../contexts/AuthContext";
+import { mapearPublicacion } from "../api/mappers/comunidadMapper";
 
-import { useState } from "react";
+import {
+  obtenerPublicaciones,
+  crearPublicacion,
+  obtenerContadores,
+  darLike,
+  quitarLike
+} from "../api/comunidad";
 
-const PUBLICACIONES_INICIALES = [
-  {
-    id: 1,
-    usuario: "Gabriel",
-    iniciales: "G",
-    categoria: "Cine",
-    fecha: "Hace 20 min",
-    titulo: "¡Interstellar sigue siendo una obra maestra incomparable!",
-    contenido:
-      "Ayer la volví a ver en el reestreno y me dejó sin palabras otra vez. La banda sonora de Hans Zimmer te atrapa por completo. Sin duda una de las mejores películas de ciencia ficción de la historia.",
-    likes: 42,
-    republicaciones: 15,
-    comentarios: [
-      { id: 101, usuario: "Carlos", texto: "¡Totalmente de acuerdo! La escena del agua es increíble." },
-      { id: 102, usuario: "Maria", texto: "La música en el cine se siente a otro nivel." },
-      { id: 103, usuario: "Lucas", texto: "Mi película favorita de Nolan lejos." },
-    ],
-  },
-  {
-    id: 2,
-    usuario: "Sebastián",
-    iniciales: "S",
-    categoria: "Cine",
-    fecha: "Hace 1 hora",
-    titulo: "Mala experiencia con el último estreno...",
-    contenido:
-      "Fui con muchas expectativas a ver la nueva secuela de terror y fue una decepción total. Guion flojo, actuaciones forzadas y jumpscares muy predecibles. No la recomiendo para nada.",
-    likes: 18,
-    republicaciones: 4,
-    comentarios: [
-      { id: 201, usuario: "Andrea", texto: "Gracias por el aviso, me ahorraste la entrada." },
-      { id: 202, usuario: "Diego", texto: "A mí me pareció entretenida, pero sí es cliché." },
-      { id: 203, usuario: "Valeria", texto: "La primera era mucho mejor." },
-    ],
-  },
-  {
-    id: 3,
-    usuario: "Angelo",
-    iniciales: "A",
-    categoria: "Teatro",
-    fecha: "Hace 3 horas",
-    titulo: "Recomendación imperdible: 'Hamlet' en el Municipal",
-    contenido:
-      "Si tienen la oportunidad de ir al Teatro Municipal esta semana, no lo duden. La puesta en escena de Hamlet está excelente, los actores transmiten una emoción tremenda.",
-    likes: 35,
-    republicaciones: 11,
-    comentarios: [
-      { id: 301, usuario: "Fernanda", texto: "¿Hasta qué día va a estar en cartelera?" },
-      { id: 302, usuario: "Gonzalo", texto: "Fui el viernes pasado y la escenografía me voló la cabeza." },
-      { id: 303, usuario: "Camila", texto: "¡Ya compré mis entradas para el sábado!" },
-    ],
-  },
-  {
-    id: 4,
-    usuario: "Naomi",
-    iniciales: "N",
-    categoria: "Teatro",
-    fecha: "Hace 5 horas",
-    titulo: "¿Alguien se suma para ir a ver obras los fines de semana?",
-    contenido:
-      "¡Hola a todos! Me encanta el teatro pero a veces a mis amigos no les motiva tanto ir. Estoy buscando armar un grupito para organizarnos e ir a ver funciones los sábados por la tarde. ¿A alguien le interesa?",
-    likes: 29,
-    republicaciones: 8,
-    comentarios: [
-      { id: 401, usuario: "Javier", texto: "¡Yo me sumo! Mándame un mensaje." },
-      { id: 402, usuario: "Patricia", texto: "A mí me interesa mucho, les dejo mi contacto." },
-      { id: 403, usuario: "Tomas", texto: "Armen un grupo de WhatsApp y me uno." },
-    ],
-  },
-  {
-    id: 5,
-    usuario: "Jennifher",
-    iniciales: "J",
-    categoria: "Cine",
-    fecha: "Hace 8 horas",
-    titulo: "Debate abierto: ¿Prefieren el cine o la experiencia del teatro en vivo?",
-    contenido:
-      "Opino de todo un poco hoy: el cine tiene esos efectos y sonido envolvente imposibles de igualar, pero la energía del teatro en vivo con los actores a pocos metros tiene una magia única. Para ustedes, ¿cuál gana?",
-    likes: 56,
-    republicaciones: 22,
-    comentarios: [
-      { id: 501, usuario: "Felipe", texto: "El teatro transmite más emoción directa." },
-      { id: 502, usuario: "Daniela", texto: "Cine siempre, me gustan las producciones grandes." },
-      { id: 503, usuario: "Esteban", texto: "Imposible elegir, ambas cosas se disfrutan distinto." },
-    ],
-  },
-];
+
 
 export default function Comunidad() {
-  const [publicaciones, setPublicaciones] = useState(PUBLICACIONES_INICIALES);
-  const [titulo, setTitulo] = useState("");
+  const { user, isLoggedIn } = useAuth();
+
+  const [publicaciones, setPublicaciones] = useState([]);  const [titulo, setTitulo] = useState("");
+
   const [texto, setTexto] = useState("");
   const [categoria, setCategoria] = useState("Cine");
   const [filtro, setFiltro] = useState("Todos");
@@ -101,43 +28,100 @@ export default function Comunidad() {
   const [comentarioAbierto, setComentarioAbierto] = useState({});
   const [nuevoComentarioTexto, setNuevoComentarioTexto] = useState({});
 
-  function publicar(e) {
-    e.preventDefault();
-    if (!titulo.trim() || !texto.trim()) return;
+async function cargarPublicaciones() {
+  try {
+    const datos = await obtenerPublicaciones();
 
-    const nuevaPublicacion = {
-      id: Date.now(),
-      usuario: "TuUsuario",
-      iniciales: "TU",
-      categoria,
-      fecha: "Ahora",
-      titulo: titulo.trim(),
-      contenido: texto.trim(),
-      likes: 0,
-      republicaciones: 0,
-      comentarios: [],
-    };
+    const publicacionesAdaptadas = await Promise.all(
+      datos.map(async (pub) => {
+        const contadores = await obtenerContadores(pub.idPublicacion);
 
-    setPublicaciones((prev) => [nuevaPublicacion, ...prev]);
-    setTitulo("");
-    setTexto("");
+        return mapearPublicacion(pub, contadores, user);
+      })
+    );
+
+    setPublicaciones(publicacionesAdaptadas);
+
+  } catch (error) {
+    console.error("Error al cargar publicaciones:", error);
+  }
+}
+
+useEffect(() => {
+  cargarPublicaciones();
+}, [user]);
+
+  
+async function publicar(e) {
+  e.preventDefault();
+
+  if (!isLoggedIn) {
+    alert("Debes iniciar sesión para publicar.");
+    return;
   }
 
-  function toggleLike(id) {
-    const yaTieneLike = likesUsuario.includes(id);
+  if (!titulo.trim() || !texto.trim()) return;
+
+  try {
+    await crearPublicacion(
+      titulo.trim(),
+      texto.trim(),
+      categoria,
+      user.id
+    );
+
+    setTitulo("");
+    setTexto("");
+
+    await cargarPublicaciones();
+
+  } catch (error) {
+    console.error(error);
+    alert("No se pudo crear la publicación.");
+  }
+}
+
+
+  
+
+async function toggleLike(id) {
+  if (!isLoggedIn) {
+    alert("Debes iniciar sesión para dar like.");
+    return;
+  }
+
+  const yaTieneLike = likesUsuario.includes(id);
+
+  try {
+    if (yaTieneLike) {
+      await quitarLike(id, user.id);
+    } else {
+      await darLike(id, user.id);
+    }
 
     setLikesUsuario((prev) =>
-      yaTieneLike ? prev.filter((item) => item !== id) : [...prev, id]
+      yaTieneLike
+        ? prev.filter((item) => item !== id)
+        : [...prev, id]
     );
+
+    const contadores = await obtenerContadores(id);
 
     setPublicaciones((prev) =>
       prev.map((pub) =>
         pub.id === id
-          ? { ...pub, likes: pub.likes + (yaTieneLike ? -1 : 1) }
+          ? { ...pub, likes: contadores.likes }
           : pub
       )
     );
+
+  } catch (error) {
+    console.error("Error al gestionar like:", error);
+    alert("No se pudo actualizar el like.");
   }
+}
+
+
 
   function toggleRepublicar(id) {
     const yaRepublico = republicadosUsuario.includes(id);
@@ -189,13 +173,18 @@ export default function Comunidad() {
       ? publicaciones
       : publicaciones.filter((pub) => pub.categoria === filtro);
 
+  
   return (
     <main className="container py-4 text-light flex-grow-1">
       <section className="mb-4">
         <span className="badge bg-danger mb-2">
           <i className="bi bi-people-fill me-1" /> Comunidad
         </span>
-        <h1 className="display-5 fw-bold">Tu pasión, nuestra comunidad</h1>
+
+        <h1 className="display-5 fw-bold">
+          Tu pasión, nuestra comunidad
+        </h1>
+
         <p className="text-secondary">
           Comparte opiniones, descubre recomendaciones y conversa con otros amantes del cine y el teatro.
         </p>
@@ -203,80 +192,29 @@ export default function Comunidad() {
 
       <div className="row g-4">
         <section className="col-lg-8">
-          <div className="card bg-dark border-secondary text-light mb-4">
-            <div className="card-body">
-              <h2 className="h5 fw-bold mb-3">
-                <i className="bi bi-pencil-square text-danger me-2" />
-                Crear publicación
-              </h2>
 
-              <form onSubmit={publicar}>
-                <div className="mb-3">
-                  <label htmlFor="titulo" className="form-label">
-                    Título
-                  </label>
-                  <input
-                    id="titulo"
-                    type="text"
-                    className="form-control bg-dark text-light border-secondary"
-                    placeholder="¿De qué quieres opinar hoy?"
-                    value={titulo}
-                    onChange={(e) => setTitulo(e.target.value)}
-                    required
-                    maxLength={100}
-                  />
-                </div>
-
-                <div className="mb-3">
-                  <label htmlFor="contenido" className="form-label">
-                    Tu opinión o reseña
-                  </label>
-                  <textarea
-                    id="contenido"
-                    className="form-control bg-dark text-light border-secondary"
-                    placeholder="Escribe aquí tus comentarios, críticas o recomendaciones..."
-                    rows="3"
-                    value={texto}
-                    onChange={(e) => setTexto(e.target.value)}
-                    required
-                    maxLength={1000}
-                  />
-                </div>
-
-                <div className="d-flex flex-wrap justify-content-between align-items-center gap-3">
-                  <div className="d-flex align-items-center gap-2">
-                    <label htmlFor="categoria" className="form-label mb-0">
-                      Categoría:
-                    </label>
-                    <select
-                      id="categoria"
-                      className="form-select form-select-sm bg-dark text-light border-secondary"
-                      value={categoria}
-                      onChange={(e) => setCategoria(e.target.value)}
-                    >
-                      <option value="Cine">Cine</option>
-                      <option value="Teatro">Teatro</option>
-                    </select>
-                  </div>
-
-                  <button type="submit" className="btn btn-danger">
-                    <i className="bi bi-send me-2" />
-                    Publicar
-                  </button>
-                </div>
-              </form>
-            </div>
-          </div>
+          <Publicaciones
+            titulo={titulo}
+            setTitulo={setTitulo}
+            texto={texto}
+            setTexto={setTexto}
+            categoria={categoria}
+            setCategoria={setCategoria}
+            publicar={publicar}
+          />
 
           <div className="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
             <h2 className="h4 fw-bold mb-0">Conversaciones</h2>
+
             <div className="btn-group" role="group" aria-label="Filtrar publicaciones">
               {["Todos", "Cine", "Teatro"].map((opcion) => (
                 <button
                   key={opcion}
                   type="button"
                   className={`btn btn-sm ${
-                    filtro === opcion ? "btn-danger" : "btn-outline-secondary"
+                    filtro === opcion
+                      ? "btn-danger"
+                      : "btn-outline-secondary"
                   }`}
                   onClick={() => setFiltro(opcion)}
                 >
@@ -285,6 +223,8 @@ export default function Comunidad() {
               ))}
             </div>
           </div>
+
+
 
           {publicacionesFiltradas.length === 0 ? (
             <div className="alert alert-dark border-secondary">
@@ -320,14 +260,11 @@ export default function Comunidad() {
                       <p className="text-secondary mb-3">{pub.contenido}</p>
 
                       <div className="d-flex flex-wrap gap-2 border-top border-secondary pt-3">
-                        <button
-                          type="button"
-                          className={`btn btn-sm ${dioLike ? "btn-danger" : "btn-outline-danger"}`}
-                          onClick={() => toggleLike(pub.id)}
-                        >
-                          <i className={`bi ${dioLike ? "bi-heart-fill" : "bi-heart"} me-1`} />
-                          {pub.likes}
-                        </button>
+                       <BotonLike
+                        likes={pub.likes}
+                        dioLike={dioLike}
+                        onLike={() => toggleLike(pub.id)}
+                      />
 
                         <button
                           type="button"

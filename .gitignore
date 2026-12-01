@@ -12,6 +12,10 @@ coverage
 dist
 dist-ssr
 *.local
+AGENTS.md
+MEMORY.md
+TASKS.md
+INFOTEST.md
 
 # Editor directories and files
 .vscode/*
@@ -23,3 +27,8 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Backend / Docker
+.env
+target/
+data/
