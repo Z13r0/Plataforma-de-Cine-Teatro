@@ -33,8 +33,8 @@ public class RoutesConfig {
   CorsWebFilter cors(@Value("${app.allowed-origins}") String origins) {
     CorsConfiguration c = new CorsConfiguration();
     c.setAllowedOrigins(Arrays.asList(origins.split(",")));
-    c.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS"));
-    c.setAllowedHeaders(List.of("Content-Type", "Authorization", "Idempotency-Key", "X-Requested-With"));
+    c.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
+    c.setAllowedHeaders(List.of("Content-Type", "Authorization", "Idempotency-Key", "X-Requested-With", "X-User-Id"));
     c.setAllowCredentials(true);
     UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
     source.registerCorsConfiguration("/**", c);
