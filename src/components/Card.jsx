@@ -1,5 +1,20 @@
 import { Link } from "react-router-dom";
-import { ESTILOS_POR_TIPO } from "../data/db";
+
+// Apariencia de la card por tipo de contenido: etiqueta del badge, colores y estilo del botón.
+const ESTILOS_POR_TIPO = {
+  cine: {
+    etiqueta: "Cine",
+    insignia: "bg-danger",
+    reloj: "text-danger",
+    boton: "btn-outline-danger",
+  },
+  teatro: {
+    etiqueta: "Teatro",
+    insignia: "bg-primary",
+    reloj: "text-primary",
+    boton: "btn-outline-primary",
+  },
+};
 
 /**
  * Card.jsx — Tarjeta de película u obra.

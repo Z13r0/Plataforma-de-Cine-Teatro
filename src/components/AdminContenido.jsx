@@ -17,7 +17,7 @@ import {
   crearContenido,
   listarTodosContenidos,
 } from "../api/contenido";
-import { filtrarContenido, obtenerGeneros } from "../data/db";
+import { filtrarContenido, obtenerGeneros } from "../utils/filtros";
 
 const FILTROS_INICIALES = { texto: "", genero: "", clasificacion: "" };
 

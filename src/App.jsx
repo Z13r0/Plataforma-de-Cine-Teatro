@@ -19,7 +19,6 @@ import Registro from "./pages/Registro";
 import { AuthProvider } from "./contexts/AuthContext.jsx";
 import { ThemeProvider } from "./contexts/ThemeContext.jsx";
 
-import BotonCompraFlotante from "./components/BotonCompraFlotante";
 
 import Entrada from "./pages/Entrada";
 
@@ -51,7 +50,6 @@ function App() {
           </Routes>
           <Footer />
 
-          <BotonCompraFlotante />
 
         </div>
       </ThemeProvider>

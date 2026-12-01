@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import Buscador from "../components/Buscador";
 import CardExtendido from "../components/CardExtendido";
 import { listarContenidos } from "../api/contenido";
-import { filtrarContenido, obtenerGeneros } from "../data/db";
+import { filtrarContenido, obtenerGeneros } from "../utils/filtros";
 
 const FILTROS_INICIALES = { texto: "", genero: "", clasificacion: "" };
 
