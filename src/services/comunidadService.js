@@ -1,5 +1,7 @@
 
-const API_URL = "http://localhost:8081/api/v1/comunidad";
+import { API_BASE_URL } from "../api/config";
+
+const API_URL = `${API_BASE_URL}/api/v1/comunidad`;
 
 const headers = {
     "Content-Type": "application/json",
